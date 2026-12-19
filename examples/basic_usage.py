@@ -6,7 +6,7 @@ under secrets/ and deployed with `wrangler deploy`.
 
 import os
 
-from webenv import SecretClient
+from edgevault import SecretClient
 
 # Use a context manager for automatic cleanup. Credentials come from the
 # environment (see ~/docker/stack/.env).

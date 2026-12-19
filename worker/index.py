@@ -78,7 +78,7 @@ def _cors(env: object, origin: str | None) -> dict[str, str]:
 
 
 class Default(WorkerEntrypoint):
-    """Cloudflare Worker entry point for the webenv vault."""
+    """Cloudflare Worker entry point for the edgevault vault."""
 
     async def fetch(self, request):
         """Authenticate and serve one health or secret lookup request."""

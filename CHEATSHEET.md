@@ -1,21 +1,21 @@
-# webenv Vault Cheat Sheet
+# edgevault Vault Cheat Sheet
 
 Fast secret retrieval for homelab, finance, and commerce projects.
 
 ## Setup
 
 ```bash
-export VAULT_URL="https://webenv.<your>.workers.dev"
+export VAULT_URL="https://edgevault.<your>.workers.dev"
 export VAULT_TOKEN="<your-bearer-token>"
 ```
 
 ## CLI Commands
 
 ```bash
-webenv get default/<context>/<key>    # Retrieve secret from a context (prints value)
-webenv get default/<key>              # Retrieve secret from the 'default' context
-webenv list <context>         # List key names in a context (default: 'default')
-vault gentoken               # Generate new bearer token
+edgevault get <context>/<key>    # Retrieve a secret (prints value)
+edgevault get default/<key>              # Retrieve secret from the 'default' context
+edgevault list <context>         # List key names in a context
+edgevault gentoken               # Generate new bearer token
 ```
 
 Read-only at runtime: `set` and `delete` are not supported. Edit CSV files
@@ -46,8 +46,8 @@ npm run deploy
 
 ### Shell
 ```bash
-GITHUB_TOKEN=$(webenv get homelab/github-token)
-DB_URL=$(webenv get homelab/postgres-url)
+GITHUB_TOKEN=$(edgevault get homelab/github-token)
+DB_URL=$(edgevault get homelab/postgres-url)
 ```
 
 ### Python
@@ -70,7 +70,7 @@ def get_secret(context: str, key: str) -> str:
     """
     path = f"{context}/{key}" if context else key
     result = subprocess.run(
-        ["vault", "get", path],
+        ["edgevault", "get", path],
         capture_output=True, text=True, check=True
     )
     return result.stdout.strip()
@@ -84,7 +84,7 @@ response = httpx.get(
 secret_value = response.json()["value"]
 
 # Client library
-from webenv import SecretClient
+from edgevault import SecretClient
 
 with SecretClient(
     base_url=os.environ["VAULT_URL"],
@@ -97,7 +97,7 @@ with SecretClient(
 ### TypeScript/Node.js
 ```typescript
 // CLI approach
-const secret = await $`webenv get homelab/api-key`.text();
+const secret = await $`edgevault get homelab/api-key`.text();
 
 // Direct HTTP (faster)
 const response = await fetch(
@@ -146,7 +146,7 @@ npm run deploy       # bundles Worker + worker/secrets/ CSVs
 ## Troubleshooting
 
 ```bash
-webenv list default                    # Test connectivity (lists 'default' keys)
+edgevault list default                    # Test connectivity (lists 'default' keys)
 echo $VAULT_URL $VAULT_TOKEN  # Verify env vars set
-webenv list homelab            # Check context exists and has secrets
+edgevault list homelab            # Check context exists and has secrets
 ```

@@ -3,7 +3,7 @@
 import os
 import time
 
-from webenv import (
+from edgevault import (
     AuthenticationError,
     SecretClient,
     SecretNotFoundError,

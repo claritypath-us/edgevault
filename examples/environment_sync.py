@@ -2,7 +2,7 @@
 
 import os
 
-from webenv import SecretClient
+from edgevault import SecretClient
 
 
 def load_context_to_env(context: str) -> None:

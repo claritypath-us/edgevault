@@ -1,4 +1,4 @@
-"""webenv: Minimal secret vault on Cloudflare Workers.
+"""edgevault: Minimal secret vault on Cloudflare Workers.
 
 This package provides a Python client and CLI for reading secrets from a
 CSV-backed Cloudflare Worker vault with context isolation and bearer token
@@ -6,10 +6,10 @@ authentication. The vault is read-only: secrets are updated by editing the
 CSV files under worker/secrets/ and redeploying the Worker.
 
 Example:
-    >>> from webenv import SecretClient
+    >>> from edgevault import SecretClient
     >>>
     >>> client = SecretClient(
-    ...     base_url="https://webenv.example.workers.dev",
+    ...     base_url="https://edgevault.example.workers.dev",
     ...     token="your-bearer-token",
     ... )
     >>>
@@ -25,14 +25,14 @@ Example:
 
 from importlib.metadata import PackageNotFoundError, version
 
-from webenv.client import SecretClient
-from webenv.errors import AuthenticationError, SecretNotFoundError, VaultError
-from webenv.models import Secret, SecretList
+from edgevault.client import SecretClient
+from edgevault.errors import AuthenticationError, SecretNotFoundError, VaultError
+from edgevault.models import Secret, SecretList
 
 try:
-    __version__ = version("webenv")
+    __version__ = version("edgevault")
 except PackageNotFoundError:
-    __version__ = "0.2.0"
+    __version__ = "0.3.0"
 
 __all__ = [
     "AuthenticationError",

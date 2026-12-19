@@ -1,6 +1,6 @@
-"""Scaffold a self-hosted webenv vault Worker on your own Cloudflare account.
+"""Scaffold a self-hosted edgevault vault Worker on your own Cloudflare account.
 
-``webenv init-worker <dir>`` writes everything needed to run an independent
+``edgevault init-worker <dir>`` writes everything needed to run an independent
 vault: the Worker entrypoint shipped with this package, a ``wrangler.toml``,
 a ``package.json`` pinning wrangler, a ``.gitignore`` that keeps secret CSVs
 out of git, and ``DEPLOY.md`` with the deployment steps. Nothing is shared with
@@ -51,14 +51,14 @@ node_modules/
 .wrangler/
 """
 
-DEPLOY_MD = """# Deploying your own webenv vault ({name})
+DEPLOY_MD = """# Deploying your own edgevault vault ({name})
 
 This Worker is yours alone: its own Cloudflare account, name, token and secrets.
 
 1. Install wrangler: `npm install`
 2. Sign in and confirm the account you are deploying to:
    `npx wrangler login`, then `npx wrangler whoami`
-3. Create a bearer token: `webenv gentoken`, then store it in the Worker with
+3. Create a bearer token: `edgevault gentoken`, then store it in the Worker with
    `npx wrangler secret put VAULT_BEARER_TOKEN`
 4. Add secrets, one CSV per context, with the header
    `key,value,label,update_count,updated_at`:
@@ -70,7 +70,7 @@ This Worker is yours alone: its own Cloudflare account, name, token and secrets.
 6. Point clients at it:
    `export VAULT_URL=https://{name}.<your-subdomain>.workers.dev`
    `export VAULT_TOKEN=<the token from step 3>`
-   then check with `webenv list default`.
+   then check with `edgevault list default`.
 
 To change secrets, edit the CSVs and run `npm run deploy` again.
 """
@@ -79,7 +79,7 @@ To change secrets, edit the CSVs and run `npm run deploy` again.
 def worker_source() -> str:
     """Return the Worker entrypoint shipped with this package.
 
-    Wheels carry it as ``webenv/_worker/index.py``; an editable checkout reads
+    Wheels carry it as ``edgevault/_worker/index.py``; an editable checkout reads
     the repository's ``worker/index.py`` instead, so there is one source.
 
     Returns:
@@ -89,18 +89,18 @@ def worker_source() -> str:
         FileNotFoundError: If this installation carries no Worker source.
 
     """
-    packaged = resources.files("webenv") / "_worker" / "index.py"
+    packaged = resources.files("edgevault") / "_worker" / "index.py"
     if packaged.is_file():
         return packaged.read_text(encoding="utf-8")
     repo_copy = Path(__file__).resolve().parents[2] / "worker" / "index.py"
     if repo_copy.is_file():
         return repo_copy.read_text(encoding="utf-8")
-    msg = "webenv Worker source not found in this installation"
+    msg = "edgevault Worker source not found in this installation"
     raise FileNotFoundError(msg)
 
 
-def scaffold_worker(target: Path, name: str = "webenv") -> list[Path]:
-    """Write a deployable, independent webenv Worker project.
+def scaffold_worker(target: Path, name: str = "edgevault") -> list[Path]:
+    """Write a deployable, independent edgevault Worker project.
 
     Args:
         target: Directory to create. It must not exist or must be empty.

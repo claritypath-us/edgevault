@@ -1,5 +1,5 @@
 {
-  "name": "webenv",
+  "name": "edgevault",
   "version": "1.0.0",
   "private": true,
   "description": "Provider-agnostic online secret vault on Cloudflare Workers",

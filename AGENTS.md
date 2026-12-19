@@ -1,4 +1,4 @@
-# webenv
+# edgevault
 
 Provider-agnostic secret distribution on Cloudflare Workers (Python).
 Read-only vault optimized for simplicity: edit CSV files, deploy via `wrangler`,
@@ -11,7 +11,7 @@ uv run ruff format src tests examples worker   # format Python code
 uv run ruff check src tests examples worker    # lint Python code
 uv run mypy src                                # type-check the library
 uv run pytest                                  # run tests
-uv run vault --help                            # test CLI
+uv run edgevault --help                            # test CLI
 npm run dev                                    # test Worker locally (repo root)
 npm run deploy                                 # deploy to Cloudflare (repo root)
 ```
@@ -39,10 +39,12 @@ npm run deploy                                 # deploy to Cloudflare (repo root
   `GET /v1/secrets/{context}/{key}`. Legacy `/secrets/...` paths remain
   accepted for clients during migration.
 - **Telemetry**: Cloudflare-native observability (no custom KV analytics).
-- **Secrets storage**: Actual secrets in `~/docker/stack/secrets/`, never
-  commit. All `worker/secrets/*.csv` are git-ignored (`.gitkeep` tracked).
+- **Secrets storage**: this is the public code repo and holds no real secrets.
+  Each instance keeps its own CSVs and deploys from its own private folder
+  (scaffold one with `edgevault init-worker`). CSVs stay git-ignored.
 - **Package manager**: `uv` for Python, `npm` for Worker deployment.
-- **Deployment**: `npm run deploy` from the repo root uploads Worker + CSVs.
+- **Deployment**: `wrangler.toml` here is named `edgevault-dev` for testing.
+  Never rename it to a live Worker: deploying an empty folder empties the vault.
 
 ## Topics
 

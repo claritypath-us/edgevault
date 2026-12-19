@@ -1,12 +1,12 @@
-# Using webenv
+# Using edgevault
 
-`webenv` is a provider-agnostic online vault. Applications authenticate with
+`edgevault` is a provider-agnostic online vault. Applications authenticate with
 the vault bearer token and request a value by context and key.
 
 ## Configuration
 
 ```bash
-export VAULT_URL="https://webenv.<your-subdomain>.workers.dev"
+export VAULT_URL="https://edgevault.<your-subdomain>.workers.dev"
 export VAULT_TOKEN="<vault-token>"
 ```
 

@@ -1,4 +1,4 @@
-"""Command-line tool for the webenv secret vault (v2 API)."""
+"""Command-line tool for the edgevault secret vault (v2 API)."""
 
 import argparse
 import base64
@@ -8,9 +8,9 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from webenv.client import SecretClient
-from webenv.errors import VaultError
-from webenv.scaffold import scaffold_worker
+from edgevault.client import SecretClient
+from edgevault.errors import VaultError
+from edgevault.scaffold import scaffold_worker
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -20,8 +20,8 @@ def _build_parser() -> argparse.ArgumentParser:
         The configured parser with secret retrieval subcommands.
     """
     parser = argparse.ArgumentParser(
-        prog="webenv",
-        description="Read secrets from the webenv Cloudflare Worker vault",
+        prog="edgevault",
+        description="Read secrets from the edgevault Cloudflare Worker vault",
     )
     parser.add_argument(
         "--url",
@@ -58,7 +58,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "init-worker", help="Scaffold your own vault Worker for Cloudflare"
     )
     init_cmd.add_argument("directory", help="Directory to create (must be empty or absent)")
-    init_cmd.add_argument("--name", default="webenv", help="Cloudflare Worker name")
+    init_cmd.add_argument("--name", default="edgevault", help="Cloudflare Worker name")
 
     return parser
 

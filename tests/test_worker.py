@@ -1,4 +1,4 @@
-"""Tests for the provider-agnostic webenv Worker."""
+"""Tests for the provider-agnostic edgevault Worker."""
 
 import asyncio
 import importlib.util

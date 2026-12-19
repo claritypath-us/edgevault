@@ -3,10 +3,10 @@
 import httpx
 import pytest
 
-from webenv.client import SecretClient
-from webenv.errors import AuthenticationError, SecretNotFoundError, VaultError
+from edgevault.client import SecretClient
+from edgevault.errors import AuthenticationError, SecretNotFoundError, VaultError
 
-BASE_URL = "https://webenv.test.workers.dev"
+BASE_URL = "https://edgevault.test.workers.dev"
 TOKEN = "test-token"
 
 # One secret per context, mirroring the worker's CSV-backed store.

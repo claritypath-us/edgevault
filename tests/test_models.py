@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from webenv.models import Secret, SecretList
+from edgevault.models import Secret, SecretList
 
 
 def test_secret_model():

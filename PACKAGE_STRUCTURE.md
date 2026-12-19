@@ -1,9 +1,9 @@
-# webenv package structure
+# edgevault package structure
 
 ```text
 worker/index.py          Cloudflare vault Worker
 worker/secrets/          Ignored context CSV files
-src/webenv/          Backward-compatible Python client and CLI
+src/edgevault/          Backward-compatible Python client and CLI
 tests/                   Client and Worker tests
 wrangler.toml            Cloudflare deployment configuration
 ```

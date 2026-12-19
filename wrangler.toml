@@ -1,4 +1,4 @@
-name = "webenv"
+name = "edgevault-dev"  # not the live vault: deploy only from the private instance folder
 main = "worker/index.py"
 compatibility_date = "2025-11-02"
 compatibility_flags = ["python_workers"]

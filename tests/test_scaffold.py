@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from webenv import cli
-from webenv.scaffold import CSV_HEADER, scaffold_worker, worker_source
+from edgevault import cli
+from edgevault.scaffold import CSV_HEADER, scaffold_worker, worker_source
 
 
 def test_scaffold_writes_independent_project(tmp_path: Path) -> None:

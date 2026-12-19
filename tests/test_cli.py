@@ -5,9 +5,9 @@ import json
 import httpx
 import pytest
 
+from edgevault import cli
+from edgevault.client import SecretClient
 from test_client import BASE_URL, TOKEN, _handler
-from webenv import cli
-from webenv.client import SecretClient
 
 
 @pytest.fixture

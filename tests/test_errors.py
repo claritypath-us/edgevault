@@ -1,6 +1,6 @@
 """Tests for exception classes."""
 
-from webenv.errors import AuthenticationError, SecretNotFoundError, VaultError
+from edgevault.errors import AuthenticationError, SecretNotFoundError, VaultError
 
 
 def test_vault_error():

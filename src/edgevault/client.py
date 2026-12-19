@@ -1,4 +1,4 @@
-"""HTTP client for the read-only webenv vault (v2 API).
+"""HTTP client for the read-only edgevault vault (v2 API).
 
 The v2 API requires an explicit context on every request. Listings return key
 names only; values are fetched one key at a time. Every secret is addressed
@@ -11,8 +11,8 @@ from typing import Self
 
 import httpx
 
-from webenv.errors import AuthenticationError, SecretNotFoundError, VaultError
-from webenv.models import Secret, SecretList
+from edgevault.errors import AuthenticationError, SecretNotFoundError, VaultError
+from edgevault.models import Secret, SecretList
 
 # HTTP status codes
 HTTP_UNAUTHORIZED = 401
@@ -46,13 +46,13 @@ def _require_context(context: str) -> str:
 class SecretClient:
     """Read-only synchronous HTTP client for the vault.
 
-    This client provides a Python interface to the webenv vault API, using
+    This client provides a Python interface to the edgevault vault API, using
     bearer token authentication for all requests. The vault is read-only:
     it only exposes ``get()`` and ``list()``.
 
     Example:
         >>> client = SecretClient(
-        ...     base_url="https://webenv.example.workers.dev",
+        ...     base_url="https://edgevault.example.workers.dev",
         ...     token="your-bearer-token",
         ... )
         >>> secret = client.get("homelab", "github-token")
@@ -78,7 +78,7 @@ class SecretClient:
         """Create a vault client with bearer token authentication.
 
         Args:
-            base_url: Base URL of the vault (e.g., "https://webenv.workers.dev").
+            base_url: Base URL of the vault (e.g., "https://edgevault.workers.dev").
             token: Bearer token for authentication.
             timeout: HTTP request timeout in seconds (default: 10.0).
             transport: Optional httpx transport, primarily for testing with
