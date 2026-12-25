@@ -15,6 +15,7 @@ fallthrough = true
 # Production:  npx wrangler secret put VAULT_BEARER_TOKEN
 # Local dev:   echo "VAULT_BEARER_TOKEN=<token>" > .dev.vars
 # The vault fails closed (every request returns 401) while the token is unset.
+# Per-app tokens are a second Worker secret, VAULT_APP_TOKENS (see README.md).
 
 # Non-secret vault configuration.
 [vars]

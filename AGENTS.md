@@ -34,7 +34,9 @@ npm run deploy                                 # deploy to Cloudflare (repo root
 - **Authentication**: Bearer token in `Authorization` header. Production token
   set via `npx wrangler secret put VAULT_BEARER_TOKEN`; local token via
   `.dev.vars` at the repo root (git-ignored). Vault fails closed (401) while
-  the token is unset.
+  the token is unset. That token reads every context. App tokens live in the
+  `VAULT_APP_TOKENS` secret as SHA-256 hashes, each limited to named contexts;
+  manage them with `edgevault token`. A malformed registry must grant nothing.
 - **Routes**: `GET /health` (unauthenticated), `GET /v1/secrets/{context}`,
   `GET /v1/secrets/{context}/{key}`. Legacy `/secrets/...` paths remain
   accepted for clients during migration.

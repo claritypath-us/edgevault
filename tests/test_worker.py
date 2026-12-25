@@ -1,6 +1,7 @@
 """Tests for the provider-agnostic edgevault Worker."""
 
 import asyncio
+import hashlib
 import importlib.util
 import json
 import sys
@@ -152,3 +153,68 @@ def test_worker_bindings_are_not_served_as_secrets(worker: types.ModuleType) -> 
             ONLY_A_BINDING="binding-secret",
         )
         assert response.status == 404
+
+
+APP_TOKEN = "app-token"
+
+
+def _registry(**overrides: Any) -> str:
+    entry = {
+        "hash": hashlib.sha256(APP_TOKEN.encode()).hexdigest(),
+        "contexts": ["marga"],
+        **overrides,
+    }
+    return json.dumps({"marga-app": entry})
+
+
+def _app_call(worker: types.ModuleType, path: str, token: str = APP_TOKEN, **env: Any) -> int:
+    request = FakeRequest(
+        f"https://vault/v1/secrets/{path}", headers={"Authorization": f"Bearer {token}"}
+    )
+    return _call(worker, request, **{"VAULT_APP_TOKENS": _registry(), **env}).status
+
+
+def test_app_token_reads_only_its_contexts(worker: types.ModuleType) -> None:
+    (worker.SECRETS_DIR / "finance.secrets.csv").write_text(
+        f"{CSV_HEADER}\nBANK,private,,1,2026-01-01\n", encoding="utf-8"
+    )
+    assert _app_call(worker, "marga/KEY_OPENCODE_GO") == 200
+    assert _app_call(worker, "marga") == 200
+    assert _app_call(worker, "finance/BANK") == 403
+    assert _app_call(worker, "finance") == 403
+    assert _app_call(worker, "finance/BANK", token=TOKEN) == 200
+
+
+def test_app_token_works_without_an_owner_token(worker: types.ModuleType) -> None:
+    assert _app_call(worker, "marga", VAULT_BEARER_TOKEN=None) == 200
+
+
+def test_unknown_token_and_hash_are_rejected(worker: types.ModuleType) -> None:
+    assert _app_call(worker, "marga", token="nope") == 401
+    assert _app_call(worker, "marga", token="n\u00f6pe") == 401
+    stored_hash = hashlib.sha256(APP_TOKEN.encode()).hexdigest()
+    assert _app_call(worker, "marga", token=stored_hash) == 401
+
+
+def test_deployment_allowlist_limits_app_tokens(worker: types.ModuleType) -> None:
+    assert _app_call(worker, "marga", VAULT_ALLOWED_CONTEXTS="other") == 403
+
+
+@pytest.mark.parametrize(
+    "registry",
+    [
+        "not json",
+        "[]",
+        '{"marga-app": "x"}',
+        _registry(hash=None),
+        _registry(contexts="marga"),
+        _registry(contexts=[1]),
+    ],
+)
+def test_malformed_registry_grants_nothing(worker: types.ModuleType, registry: str) -> None:
+    assert _app_call(worker, "marga", VAULT_APP_TOKENS=registry) == 401
+    assert _app_call(worker, "marga", token=TOKEN, VAULT_APP_TOKENS=registry) == 200
+
+
+def test_star_is_not_a_wildcard_for_app_tokens(worker: types.ModuleType) -> None:
+    assert _app_call(worker, "marga", VAULT_APP_TOKENS=_registry(contexts=["*"])) == 403

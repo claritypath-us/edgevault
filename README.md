@@ -20,8 +20,7 @@ key,value,label,update_count,updated_at
 KEY_EXAMPLE,value,Example,1,2026-11-27
 ```
 
-Files are git-ignored. For small deployments, Wrangler secrets such as
-`KEY_OPENCODE_GO` may also be used; those bindings are global to the Worker.
+Files are git-ignored.
 
 ## API
 
@@ -34,7 +33,7 @@ GET /v1/secrets/{context}/{key}
 Secret routes require:
 
 ```text
-Authorization: Bearer <VAULT_BEARER_TOKEN>
+Authorization: Bearer <owner token or app token>
 ```
 
 The legacy `/secrets/...` route remains available during migration. Contexts
@@ -53,8 +52,35 @@ live vault from its own folder (see "Run your own vault"). Applications should c
 
 ```text
 VAULT_URL=https://edgevault.<your-subdomain>.workers.dev
-VAULT_TOKEN=<vault bearer token>
+VAULT_TOKEN=<the app's own token>
 ```
+
+## App tokens
+
+`VAULT_BEARER_TOKEN` is the owner's token and reads every context. Give each app
+its own token, limited to the contexts it needs. In your vault's folder:
+
+```bash
+edgevault token add taxflow --contexts taxflow            # prints the token once
+npx wrangler secret put VAULT_APP_TOKENS < tokens.json    # publish; no redeploy
+```
+
+The app uses it as its `VAULT_TOKEN`. To hand it straight to a Worker without
+showing it, pipe it:
+
+```bash
+edgevault token add taxflow --contexts taxflow \
+  | npx wrangler secret put VAULT_TOKEN -c ../taxflow/worker/wrangler.toml
+```
+
+- `tokens.json` maps each app to its contexts and the SHA-256 hash of its token.
+  A lost token cannot be recovered; replace it with `--rotate`.
+- `edgevault token list` shows who can read what. `edgevault token remove <app>`
+  cuts an app off once you publish the file again.
+- A token gets 403 for a context it does not have, and 401 once removed.
+- `VAULT_ALLOWED_CONTEXTS` still applies to every token.
+- Never put a token in a web page: anyone can read it there. Have the page call
+  a Worker that holds the token.
 
 ## Python client
 

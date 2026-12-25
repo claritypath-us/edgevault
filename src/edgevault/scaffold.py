@@ -33,6 +33,7 @@ fallthrough = true
 # The bearer token is a Worker secret, never a [vars] entry:
 #   npx wrangler secret put VAULT_BEARER_TOKEN
 # The vault fails closed (every request returns 401) while it is unset.
+# Per-app tokens are a second Worker secret, VAULT_APP_TOKENS (see DEPLOY.md).
 [vars]
 # Comma-separated CORS origin allowlist; "*" allows any origin.
 ALLOWED_ORIGINS = "*"
@@ -71,6 +72,12 @@ This Worker is yours alone: its own Cloudflare account, name, token and secrets.
    `export VAULT_URL=https://{name}.<your-subdomain>.workers.dev`
    `export VAULT_TOKEN=<the token from step 3>`
    then check with `edgevault list default`.
+7. Give each app its own token instead of yours, limited to the contexts it
+   needs. Run these in this folder:
+   `edgevault token add myapp --contexts myapp`
+   `npx wrangler secret put VAULT_APP_TOKENS < tokens.json`
+   The first prints the token once: store it with the app. `tokens.json` holds
+   only hashes. No redeploy is needed.
 
 To change secrets, edit the CSVs and run `npm run deploy` again.
 """

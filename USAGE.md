@@ -1,13 +1,13 @@
 # Using edgevault
 
 `edgevault` is a provider-agnostic online vault. Applications authenticate with
-the vault bearer token and request a value by context and key.
+their own bearer token and request a value by context and key.
 
 ## Configuration
 
 ```bash
 export VAULT_URL="https://edgevault.<your-subdomain>.workers.dev"
-export VAULT_TOKEN="<vault-token>"
+export VAULT_TOKEN="<the app's token>"
 ```
 
 ## HTTP
@@ -45,7 +45,9 @@ Then redeploy. CSV files are ignored by git.
 
 ## Security
 
-The context is part of the lookup path, but access is still controlled by the
-bearer token. Set `VAULT_ALLOWED_CONTEXTS` to a comma-separated allowlist when
+Access is controlled by the bearer token. An app token reads only the contexts
+it was created with; the owner's `VAULT_BEARER_TOKEN` reads them all, so keep it
+for yourself. See "App tokens" in `README.md`. Set `VAULT_ALLOWED_CONTEXTS` to a comma-separated allowlist when
 a deployment should expose only selected contexts. Rotate
-`VAULT_BEARER_TOKEN` after suspected exposure.
+`VAULT_BEARER_TOKEN` after suspected exposure, or an app's token with
+`edgevault token add <app> --contexts <contexts> --rotate`.

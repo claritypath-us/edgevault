@@ -16,6 +16,10 @@ edgevault get <context>/<key>    # Retrieve a secret (prints value)
 edgevault get default/<key>              # Retrieve secret from the 'default' context
 edgevault list <context>         # List key names in a context
 edgevault gentoken               # Generate new bearer token
+edgevault token add <app> --contexts <a,b>   # Create an app's token (run in the vault folder)
+edgevault token list             # Show each app's contexts
+edgevault token remove <app>     # Cut an app off
+npx wrangler secret put VAULT_APP_TOKENS < tokens.json   # Publish token changes
 ```
 
 Read-only at runtime: `set` and `delete` are not supported. Edit CSV files

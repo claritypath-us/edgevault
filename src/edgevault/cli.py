@@ -11,6 +11,7 @@ from pathlib import Path
 from edgevault.client import SecretClient
 from edgevault.errors import VaultError
 from edgevault.scaffold import scaffold_worker
+from edgevault.tokens import add_token, load_registry, remove_token
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -52,6 +53,27 @@ def _build_parser() -> argparse.ArgumentParser:
 
     # gentoken
     subparsers.add_parser("gentoken", help="Generate a random bearer token")
+
+    # token add|remove|list
+    token_cmd = subparsers.add_parser("token", help="Manage per-app tokens")
+    token_actions = token_cmd.add_subparsers(dest="action", required=True)
+    registry = argparse.ArgumentParser(add_help=False)
+    registry.add_argument(
+        "--file",
+        default="tokens.json",
+        help="Registry of token hashes (default: tokens.json here)",
+    )
+    add_cmd = token_actions.add_parser(
+        "add", parents=[registry], help="Create an app's token and print it once"
+    )
+    add_cmd.add_argument("app", help="App name")
+    add_cmd.add_argument(
+        "--contexts", required=True, help="Comma-separated contexts the app may read"
+    )
+    add_cmd.add_argument("--rotate", action="store_true", help="Replace the app's token")
+    remove_cmd = token_actions.add_parser("remove", parents=[registry], help="Remove an app")
+    remove_cmd.add_argument("app", help="App name")
+    token_actions.add_parser("list", parents=[registry], help="List apps and their contexts")
 
     # init-worker <directory> [--name NAME]
     init_cmd = subparsers.add_parser(
@@ -166,6 +188,39 @@ def _run_gentoken() -> int:
     return 0
 
 
+def _run_token(args: argparse.Namespace) -> int:
+    """Create, remove or list app tokens in the registry file.
+
+    A new token is the only thing written to stdout, so it can be piped to
+    where the app keeps it.
+
+    Args:
+        args: Parsed ``token`` arguments.
+
+    Returns:
+        Process exit code.
+    """
+    path = Path(args.file)
+    try:
+        if args.action == "list":
+            for app, entry in sorted(load_registry(path).items()):
+                print(f"{app}: {', '.join(entry['contexts'])}")
+            return 0
+        if args.action == "add":
+            contexts = [part.strip() for part in args.contexts.split(",") if part.strip()]
+            print(add_token(path, args.app, contexts, rotate=args.rotate))
+        else:
+            remove_token(path, args.app)
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    print(
+        f"Updated {path}. Publish it: npx wrangler secret put VAULT_APP_TOKENS < {path}",
+        file=sys.stderr,
+    )
+    return 0
+
+
 def _run_init_worker(directory: str, name: str) -> int:
     """Scaffold an independent vault Worker project.
 
@@ -201,6 +256,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "gentoken":
         return _run_gentoken()
+    if args.command == "token":
+        return _run_token(args)
     if args.command == "init-worker":
         return _run_init_worker(args.directory, args.name)
 

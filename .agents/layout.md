@@ -18,5 +18,6 @@
 - `src/edgevault/` — Python client library and CLI:
   - `client.py` — HTTP client for programmatic access
   - `cli.py` — Command-line tool for querying secrets
+  - `tokens.py` — App token registry (`tokens.json`, hashes only)
   - `models.py` — Pydantic models (Secret, SecretList, SecretValue)
   - `errors.py` — Exception types (VaultError, SecretNotFoundError, etc.)
