@@ -81,7 +81,7 @@ def _call(
 def worker(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
     secrets_dir = tmp_path / "secrets"
     secrets_dir.mkdir()
-    (secrets_dir / "marga.secrets.csv").write_text(
+    (secrets_dir / "taxflow.secrets.csv").write_text(
         f"{CSV_HEADER}\nKEY_OPENCODE_GO,secret-value,OpenCode,1,2026-01-01\n",
         encoding="utf-8",
     )
@@ -97,7 +97,7 @@ def test_health_is_public(worker: types.ModuleType) -> None:
 def test_secret_requires_authentication(worker: types.ModuleType) -> None:
     response = _call(
         worker,
-        FakeRequest("https://vault/v1/secrets/marga/KEY_OPENCODE_GO"),
+        FakeRequest("https://vault/v1/secrets/taxflow/KEY_OPENCODE_GO"),
         token=None,
     )
     assert response.status == 401
@@ -107,12 +107,12 @@ def test_context_and_key_lookup(worker: types.ModuleType) -> None:
     response = _call(
         worker,
         FakeRequest(
-            "https://vault/v1/secrets/marga/KEY_OPENCODE_GO",
+            "https://vault/v1/secrets/taxflow/KEY_OPENCODE_GO",
             headers={"Authorization": f"Bearer {TOKEN}"},
         ),
     )
     assert response.status == 200
-    assert response.json()["context"] == "marga"
+    assert response.json()["context"] == "taxflow"
     assert response.json()["value"] == "secret-value"
 
 
@@ -120,7 +120,7 @@ def test_context_listing_exposes_keys_not_values(worker: types.ModuleType) -> No
     response = _call(
         worker,
         FakeRequest(
-            "https://vault/v1/secrets/marga",
+            "https://vault/v1/secrets/taxflow",
             headers={"Authorization": f"Bearer {TOKEN}"},
         ),
     )
@@ -136,7 +136,7 @@ def test_context_allowlist_is_enforced(worker: types.ModuleType) -> None:
             "https://vault/v1/secrets/other/KEY_OPENCODE_GO",
             headers={"Authorization": f"Bearer {TOKEN}"},
         ),
-        VAULT_ALLOWED_CONTEXTS="marga",
+        VAULT_ALLOWED_CONTEXTS="taxflow",
     )
     assert response.status == 403
 
@@ -147,7 +147,7 @@ def test_worker_bindings_are_not_served_as_secrets(worker: types.ModuleType) -> 
         response = _call(
             worker,
             FakeRequest(
-                f"https://vault/v1/secrets/marga/{key}",
+                f"https://vault/v1/secrets/taxflow/{key}",
                 headers={"Authorization": f"Bearer {TOKEN}"},
             ),
             ONLY_A_BINDING="binding-secret",
@@ -161,10 +161,10 @@ APP_TOKEN = "app-token"
 def _registry(**overrides: Any) -> str:
     entry = {
         "hash": hashlib.sha256(APP_TOKEN.encode()).hexdigest(),
-        "contexts": ["marga"],
+        "contexts": ["taxflow"],
         **overrides,
     }
-    return json.dumps({"marga-app": entry})
+    return json.dumps({"taxflow-app": entry})
 
 
 def _app_call(worker: types.ModuleType, path: str, token: str = APP_TOKEN, **env: Any) -> int:
@@ -178,26 +178,26 @@ def test_app_token_reads_only_its_contexts(worker: types.ModuleType) -> None:
     (worker.SECRETS_DIR / "finance.secrets.csv").write_text(
         f"{CSV_HEADER}\nBANK,private,,1,2026-01-01\n", encoding="utf-8"
     )
-    assert _app_call(worker, "marga/KEY_OPENCODE_GO") == 200
-    assert _app_call(worker, "marga") == 200
+    assert _app_call(worker, "taxflow/KEY_OPENCODE_GO") == 200
+    assert _app_call(worker, "taxflow") == 200
     assert _app_call(worker, "finance/BANK") == 403
     assert _app_call(worker, "finance") == 403
     assert _app_call(worker, "finance/BANK", token=TOKEN) == 200
 
 
 def test_app_token_works_without_an_owner_token(worker: types.ModuleType) -> None:
-    assert _app_call(worker, "marga", VAULT_BEARER_TOKEN=None) == 200
+    assert _app_call(worker, "taxflow", VAULT_BEARER_TOKEN=None) == 200
 
 
 def test_unknown_token_and_hash_are_rejected(worker: types.ModuleType) -> None:
-    assert _app_call(worker, "marga", token="nope") == 401
-    assert _app_call(worker, "marga", token="n\u00f6pe") == 401
+    assert _app_call(worker, "taxflow", token="nope") == 401
+    assert _app_call(worker, "taxflow", token="n\u00f6pe") == 401
     stored_hash = hashlib.sha256(APP_TOKEN.encode()).hexdigest()
-    assert _app_call(worker, "marga", token=stored_hash) == 401
+    assert _app_call(worker, "taxflow", token=stored_hash) == 401
 
 
 def test_deployment_allowlist_limits_app_tokens(worker: types.ModuleType) -> None:
-    assert _app_call(worker, "marga", VAULT_ALLOWED_CONTEXTS="other") == 403
+    assert _app_call(worker, "taxflow", VAULT_ALLOWED_CONTEXTS="other") == 403
 
 
 @pytest.mark.parametrize(
@@ -205,16 +205,16 @@ def test_deployment_allowlist_limits_app_tokens(worker: types.ModuleType) -> Non
     [
         "not json",
         "[]",
-        '{"marga-app": "x"}',
+        '{"taxflow-app": "x"}',
         _registry(hash=None),
-        _registry(contexts="marga"),
+        _registry(contexts="taxflow"),
         _registry(contexts=[1]),
     ],
 )
 def test_malformed_registry_grants_nothing(worker: types.ModuleType, registry: str) -> None:
-    assert _app_call(worker, "marga", VAULT_APP_TOKENS=registry) == 401
-    assert _app_call(worker, "marga", token=TOKEN, VAULT_APP_TOKENS=registry) == 200
+    assert _app_call(worker, "taxflow", VAULT_APP_TOKENS=registry) == 401
+    assert _app_call(worker, "taxflow", token=TOKEN, VAULT_APP_TOKENS=registry) == 200
 
 
 def test_star_is_not_a_wildcard_for_app_tokens(worker: types.ModuleType) -> None:
-    assert _app_call(worker, "marga", VAULT_APP_TOKENS=_registry(contexts=["*"])) == 403
+    assert _app_call(worker, "taxflow", VAULT_APP_TOKENS=_registry(contexts=["*"])) == 403

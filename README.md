@@ -1,7 +1,7 @@
 # edgevault
 
 `edgevault` is a provider-agnostic, read-only online secret vault for Cloudflare
-Workers. It is independent of marga and can serve any application.
+Workers. It is independent of taxflow and can serve any application.
 
 ## Storage
 
@@ -9,7 +9,7 @@ Context CSV files live in `worker/secrets/`:
 
 ```text
 secrets.csv              # default context
-marga.secrets.csv        # marga context
+taxflow.secrets.csv      # taxflow context
 homelab.secrets.csv      # homelab context
 ```
 
@@ -90,10 +90,10 @@ The existing `edgevault` import remains available for compatibility:
 from edgevault import SecretClient
 
 with SecretClient(base_url=VAULT_URL, token=VAULT_TOKEN) as client:
-    secret = client.get("marga", "KEY_OPENCODE_GO")   # None context = 'default'
+    secret = client.get("taxflow", "KEY_OPENCODE_GO")   # None context = 'default'
     print(secret.value)
 
-    listing = client.list("marga")                    # key names only
+    listing = client.list("taxflow")                    # key names only
     print(listing.keys, listing.count)
 ```
 
@@ -102,9 +102,9 @@ The client speaks the v2 API: contexts are explicit (`None` selects the
 implicit default-context fallback. The CLI mirrors it:
 
 ```bash
-edgevault get marga/KEY_OPENCODE_GO
+edgevault get taxflow/KEY_OPENCODE_GO
 edgevault get default/example-key            # from the 'default' context
-edgevault list marga                 # key names in one context
+edgevault list taxflow                 # key names in one context
 ```
 
 ## Run your own vault

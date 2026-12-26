@@ -15,14 +15,14 @@ export VAULT_TOKEN="<the app's token>"
 Read one value:
 
 ```bash
-curl "$VAULT_URL/v1/secrets/marga/KEY_OPENCODE_GO" \
+curl "$VAULT_URL/v1/secrets/taxflow/KEY_OPENCODE_GO" \
   -H "Authorization: Bearer $VAULT_TOKEN"
 ```
 
 List key names without values:
 
 ```bash
-curl "$VAULT_URL/v1/secrets/marga" \
+curl "$VAULT_URL/v1/secrets/taxflow" \
   -H "Authorization: Bearer $VAULT_TOKEN"
 ```
 
@@ -34,7 +34,7 @@ curl "$VAULT_URL/health"
 
 ## CSV format
 
-Create `worker/secrets/marga.secrets.csv`:
+Create `worker/secrets/taxflow.secrets.csv`:
 
 ```csv
 key,value,label,update_count,updated_at

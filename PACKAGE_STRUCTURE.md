@@ -9,4 +9,4 @@ wrangler.toml            Cloudflare deployment configuration
 ```
 
 The Worker contains no provider catalogue or LLM gateway. Those concerns
-belong to consuming applications such as marga.
+belong to consuming applications such as taxflow.

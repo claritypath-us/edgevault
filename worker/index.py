@@ -1,7 +1,7 @@
 """Small, provider-agnostic online secret vault for Cloudflare Workers.
 
 The vault has one responsibility: authenticate a caller and return a value
-identified by ``context`` and ``key``. Applications such as marga own all
+identified by ``context`` and ``key``. Applications such as taxflow own all
 provider and routing configuration.
 
 Two kinds of bearer token are accepted. ``VAULT_BEARER_TOKEN`` is the owner's
